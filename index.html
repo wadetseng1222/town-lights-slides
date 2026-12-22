@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幫小鎮點亮燈｜小論文發表</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --navy:#102a43; --blue:#1f4e79; --blue2:#3b7bbf;
+  --yellow:#f6c64e; --yellow-soft:#fff5d6; --text:#17324d; --grey:#55687b; --line:#c8d6e5;
+  --red:#c2410c; --green:#2f7d4f; --orange:#e07a3f;
+  --ease:cubic-bezier(.22,.8,.3,1); --pop:cubic-bezier(.34,1.56,.64,1);
+  --font:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d1b2a;overflow:hidden;font-family:var(--font);color:var(--text)}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1920px;height:1080px;position:relative;transform-origin:center center;flex:none;overflow:hidden}
+.slide{position:absolute;inset:0;background:var(--bg);padding:56px 96px 74px;display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .45s var(--ease),visibility 0s .45s;overflow:hidden}
+.slide.active{visibility:visible;opacity:1;transition:opacity .45s var(--ease)}
+h2{font-size:64px;font-weight:800;color:var(--navy);line-height:1.15;white-space:nowrap}
+h2::after{content:"";display:block;width:0;height:9px;background:var(--yellow);margin-top:14px;border-radius:5px;transition:width .6s var(--ease) .15s}
+.active h2::after{width:96px}
+.head{display:flex;align-items:flex-end;gap:36px;flex:none}
+.head .sub{font-size:28px;color:var(--grey);margin:0 0 28px;line-height:1.35}
+.body{margin-top:30px;flex:1;min-height:0}
+.pg{position:absolute;left:96px;bottom:24px;font-size:22px;color:var(--grey);font-variant-numeric:tabular-nums}
+.hint{font-size:22px;color:var(--blue);font-weight:700}
+.hint::before{content:"👆 "}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:calc(var(--i,0)*70ms + 150ms)}
+.active .rv{opacity:1;transform:none}
+[data-step]{opacity:0;transform:translateY(22px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+[data-step].on{opacity:1;transform:none}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:34px 40px;position:relative;overflow:hidden}
+.card.top::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--blue)}
+.card.top.y::before{background:var(--yellow)}
+.card h3{font-size:38px;color:var(--navy);margin-bottom:14px;line-height:1.3}
+.card p,.card li{font-size:30px;line-height:1.6}
+.disc h3{font-size:42px}.disc p{font-size:35px;line-height:1.6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:30px;height:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.bgc .card{padding:44px 44px 54px;min-height:460px}.bgc h3{font-size:46px;margin-bottom:22px}.bgc p{font-size:36px;line-height:1.65}
+.note{font-size:24px;color:var(--grey);line-height:1.5}
+.hl{background:linear-gradient(transparent 50%,#ffe08a 50%);background-size:0 100%;background-repeat:no-repeat;transition:background-size .7s var(--ease) .9s;padding:0 2px}
+.active .hl,.on .hl{background-size:100% 100%}
+
+/* 可放大的圖 */
+[data-zoom]{cursor:zoom-in;position:relative}
+.zbadge{position:absolute;right:12px;bottom:12px;background:rgba(16,42,67,.82);color:#fff;font-size:20px;font-weight:700;padding:6px 12px;border-radius:10px;pointer-events:none}
+
+/* 封面 */
+#s1{padding:0;background:#0b1e31;color:#fff}
+#s1 .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 6s ease-out}
+#s1.active .bgimg{transform:scale(1)}
+#s1 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,24,40,.96) 0%,rgba(9,24,40,.9) 46%,rgba(9,24,40,.35) 70%,rgba(9,24,40,.05) 100%)}
+#s1 .wrap{position:absolute;left:110px;top:120px;width:1120px}
+#s1 .tag{display:inline-block;font-size:28px;letter-spacing:.2em;color:var(--navy);background:var(--yellow);padding:8px 22px;border-radius:999px;font-weight:800}
+#s1 h1{font-size:70px;line-height:1.3;margin-top:34px;font-weight:900}
+#s1 h1 .ln{display:block;overflow:hidden}
+#s1 h1 .ln span{display:block;transform:translateY(105%);transition:transform .7s var(--ease)}
+#s1.active h1 .ln span{transform:none}
+#s1 h1 .ln:nth-child(2) span{transition-delay:.12s}#s1 h1 .ln:nth-child(3) span{transition-delay:.24s}
+#s1 .game{font-size:40px;margin-top:30px;color:#dbe8f5;font-weight:700}
+#s1 .game b{color:var(--yellow)}
+#s1 .who{position:absolute;left:110px;bottom:96px;font-size:34px;line-height:1.6;color:#fff;border-left:8px solid var(--yellow);padding-left:26px}
+#s1 .who b{font-size:40px}
+#s1 .house{position:absolute;right:300px;bottom:170px;width:330px;filter:drop-shadow(0 0 60px rgba(246,198,78,.75))}
+#s1 .elec{position:absolute;right:90px;bottom:90px;width:300px;transform:translateY(40px);opacity:0;transition:transform .7s var(--pop) .6s,opacity .4s ease .6s}
+#s1.active .elec{transform:none;opacity:1}
+#s1 .glow{position:absolute;right:250px;bottom:120px;width:520px;height:520px;border-radius:50%;background:radial-gradient(rgba(246,198,78,.45),rgba(246,198,78,0) 65%);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.6;transform:scale(.94)}}
+
+/* 研究問題 */
+.rq{display:grid;grid-template-columns:170px 1fr;gap:34px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:40px 48px;margin-bottom:32px}
+.rq .n{font-size:110px;font-weight:900;color:var(--yellow);-webkit-text-stroke:2px var(--navy);line-height:1}
+.rq .t{font-size:30px;color:var(--grey);font-weight:700;letter-spacing:.1em}
+.rq .q{font-size:48px;color:var(--navy);font-weight:700;line-height:1.4;margin-top:6px}
+
+/* 方法流程 */
+.flow{display:flex;align-items:center;position:relative;margin:10px 0 40px}
+.flow .st{flex:1;text-align:center;position:relative;z-index:1}
+.flow .dot{width:150px;height:150px;border-radius:50%;margin:0 auto 16px;background:var(--card);border:5px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:var(--blue);transform:scale(0);transition:transform .45s var(--pop);transition-delay:calc(var(--i)*180ms + 300ms)}
+.active .flow .dot{transform:scale(1)}
+.flow .st.game .dot{background:var(--yellow);border-color:var(--navy);color:var(--navy)}
+.flow .lab{font-size:38px;font-weight:800;color:var(--navy)}
+.flow .d{font-size:30px;color:var(--grey);margin-top:4px}
+.flow .track{position:absolute;left:10%;right:10%;top:75px;height:6px;background:var(--line);border-radius:3px}
+.flow .track i{position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) .3s;border-radius:3px}
+.active .flow .track i{transform:none}
+.mrow{display:grid;grid-template-columns:220px 1fr;gap:20px;font-size:35px;line-height:1.45;padding:24px 0;border-top:2px solid var(--line)}
+.mrow b{color:var(--blue)}
+
+/* 工具頁 */
+.tool{display:grid;grid-template-columns:960px 1fr;gap:44px;align-items:start}
+.tool ul{list-style:none}
+.tool li{font-size:29px;line-height:1.5;padding:9px 0 9px 44px;position:relative}
+.tool li::before{content:"";position:absolute;left:2px;top:22px;width:22px;height:22px;border-radius:50%;background:var(--yellow);border:3px solid var(--navy)}
+.shot{border-radius:18px;overflow:hidden;border:3px solid var(--navy);box-shadow:0 18px 40px rgba(16,42,67,.18);background:#fff}
+.shot img,.shot video{display:block;width:100%}
+.cap{font-size:24px;color:var(--grey);margin-top:10px;text-align:center}
+.live{position:absolute;left:14px;top:14px;background:#d93025;color:#fff;font-size:20px;font-weight:800;padding:5px 12px;border-radius:8px;pointer-events:none}
+.qr{display:flex;gap:26px;align-items:center;margin-top:22px;background:var(--card);border:3px solid var(--yellow);border-radius:20px;padding:18px 22px;text-decoration:none;color:var(--navy);transition:transform .15s}
+.qr:active{transform:scale(.97)}
+.qr img{width:200px;height:200px;flex:none}
+.qr b{font-size:32px;display:block}
+.qr span{font-size:22px;color:var(--grey);word-break:break-all;display:block;margin-top:8px}
+.qr em{font-style:normal;display:inline-block;margin-top:12px;background:var(--yellow);font-size:24px;font-weight:800;padding:6px 16px;border-radius:999px}
+
+/* 表格 */
+table{width:100%;border-collapse:separate;border-spacing:0;line-height:1.4}
+th{background:var(--navy);color:#fff;text-align:left;padding:14px 20px;font-size:26px}
+th:first-child{border-radius:14px 0 0 0}th:last-child{border-radius:0 14px 0 0}
+td{padding:12px 20px;background:var(--card);border-bottom:2px solid var(--line);vertical-align:middle}
+.dev td{font-size:31px;padding:30px 18px;line-height:1.45}
+.dev th{font-size:30px;padding:18px 20px}
+.dev td:first-child{font-weight:800;color:var(--blue);white-space:nowrap}
+.dev tr.mm td{background:var(--yellow-soft)}
+.why{font:inherit;font-size:29px;white-space:nowrap;font-weight:700;color:var(--blue);background:#eaf2fb;border:2px solid #b9d1ea;border-radius:12px;padding:6px 14px;cursor:pointer;text-align:left;line-height:1.35}
+.why::after{content:" ⓘ";color:var(--blue2)}
+.why:active{transform:scale(.97)}
+.lv td{font-size:27px;padding:12px 16px}
+.lv th{font-size:28px;padding:16px 18px}
+.lv td:first-child{white-space:nowrap;font-weight:800;color:var(--navy);font-size:28px}
+.lv .m{white-space:nowrap;margin-right:16px;display:inline-block}
+.lv td:nth-child(3){font-weight:800;color:var(--blue)}
+.lv tr:nth-child(n+4):nth-child(-n+7) td{background:#f3f8fd}
+.tagc{display:inline-block;min-width:34px;text-align:center;background:var(--navy);color:#fff;border-radius:8px;font-weight:800;padding:0 6px;margin-right:6px}
+.tagc.new{background:var(--orange)}
+
+.ct td,.ct th{font-size:25px;padding:9px 16px}.ct td.c{text-align:center;font-weight:800;font-variant-numeric:tabular-nums}.ct tr.gy td{background:#eef1f5;color:#6b7c8d}.ct tr.nw td{background:var(--yellow-soft)}
+/* 前後對照 */
+.mm2{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:18px}
+.mmc .ptag{display:inline-block;font-size:24px;font-weight:700;background:var(--navy);color:#fff;padding:5px 18px;border-radius:999px}
+.mmc h3{font-size:38px;color:var(--navy);margin:12px 0 6px}
+.mmc p{font-size:28px;line-height:1.5;min-height:126px}
+.ba{position:relative;margin-top:8px;width:100%;height:540px;border-radius:16px;overflow:hidden;border:3px solid var(--navy);background:#e6edf5}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .45s var(--ease)}
+.ba .af{opacity:0}
+.ba.after .af{opacity:1}.ba.after .bf{opacity:0}
+.ba .st{position:absolute;left:12px;top:12px;font-size:24px;font-weight:800;padding:6px 16px;border-radius:10px;background:rgba(16,42,67,.9);color:#fff;pointer-events:none}
+.ba.after .st{background:var(--yellow);color:var(--navy)}
+.ba .tg{position:absolute;right:12px;top:12px;font:800 24px var(--font);padding:8px 18px;border-radius:12px;border:3px solid var(--navy);background:var(--yellow);color:var(--navy);cursor:pointer;box-shadow:0 4px 0 var(--navy)}
+.ba .tg:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.ba.after .tg{background:#fff}
+.bacap{font-size:25px;color:var(--grey);margin-top:8px;display:flex;justify-content:space-between}
+.bacap b{color:var(--navy)}
+.wc{font-size:26px;margin-top:6px}
+.wc .num{font-size:40px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+
+/* 長條圖 */
+.vbars{display:flex;align-items:flex-end;gap:28px;height:660px;padding:0 10px;border-bottom:3px solid var(--navy)}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.vb .v{font-size:42px;font-weight:900;color:var(--navy);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.vb .col{width:100%;height:0;background:#9db7d3;border-radius:10px 10px 0 0;transition:height .9s var(--ease);transition-delay:calc(var(--i)*90ms + 300ms)}
+.vb.dk .col{background:var(--blue)}
+.vb.max .col{background:var(--navy)}
+.vlab{display:flex;gap:28px;padding:12px 10px 0}
+.vlab div{flex:1;text-align:center;font-size:28px;font-weight:700;color:var(--grey)}
+.res1{display:grid;grid-template-columns:860px 1fr;gap:46px;margin-top:20px}
+.mini{background:var(--card);border-left:8px solid var(--blue);border-radius:12px;padding:20px 26px;margin-bottom:20px}
+.mini h4{font-size:33px;color:var(--navy)}
+.mini p{font-size:29px;line-height:1.5;margin-top:6px}
+.mini.y{border-left-color:var(--yellow);background:var(--yellow-soft)}
+
+.big{display:grid;grid-template-columns:1fr 170px 1fr;align-items:center;margin-top:20px}
+.score{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:30px;text-align:center}
+.score .t{font-size:38px;color:var(--grey);font-weight:700}
+.score .n{font-size:180px;font-weight:900;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.score .s{font-size:34px;color:var(--grey)}
+.score.post{border-color:var(--yellow);box-shadow:0 0 0 5px var(--yellow-soft)}
+.arrow{text-align:center;font-size:38px;font-weight:800;color:var(--blue)}
+.arrow .a{font-size:90px;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:28px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:28px 30px}
+.stat .n{font-size:46px;font-weight:900;color:var(--blue);line-height:1.25}
+.stat .d{font-size:29px;color:var(--grey);margin-top:6px;line-height:1.45}
+.warn{margin-top:30px;background:var(--yellow-soft);border:2px solid var(--yellow);border-radius:16px;padding:24px 30px;font-size:32px;line-height:1.5}
+
+.hb{display:grid;grid-template-columns:300px 1fr 170px;align-items:center;gap:20px;margin-bottom:9px}
+.hb .nm{font-size:29px;font-weight:700;text-align:right;color:var(--navy)}
+.hb .tr{position:relative;height:62px}
+.hb .b{position:absolute;left:0;height:27px;border-radius:0 8px 8px 0;width:0;transition:width .9s var(--ease)}
+.hb .b.pre{top:2px;background:#a9bfd6}
+.hb .b.post{top:33px;background:var(--blue)}
+.hb .val{font-size:31px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy)}
+.hb .val .po{opacity:0;transition:opacity .4s ease .5s}
+.hb.up .val .po{color:var(--green)}.hb.dn .val .po{color:var(--red)}.hb.eq .val .po{color:var(--blue)}
+.st1 .hb .val .po{opacity:1}
+.legend{display:flex;gap:30px;font-size:26px;color:var(--grey);align-items:center}
+.legend i{display:inline-block;width:32px;height:20px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+
+.ms{display:grid;grid-template-columns:400px 1fr 150px;align-items:center;gap:20px;margin-bottom:8px;cursor:pointer;border-radius:14px;padding:4px 8px;transition:background .15s}
+.ms:hover,.ms:focus-visible{background:#eaf2fb;outline:none}
+.ms:active{transform:scale(.99)}
+.ms .nm{font-size:29px;font-weight:700;color:var(--navy);text-align:right}
+.ms .nm b{display:inline-block;width:46px;height:46px;line-height:46px;text-align:center;border-radius:10px;background:var(--navy);color:#fff;margin-right:12px}
+.ms .tr{height:52px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/16 - 2px),#e3e9f0 calc(100%/16 - 2px) calc(100%/16))}
+.ms .ghost{position:absolute;left:0;top:0;bottom:0;border:3px dashed #8fa9c4;border-radius:0 10px 10px 0;width:0;transition:width .8s var(--ease)}
+.ms .b{position:absolute;left:0;top:0;bottom:0;background:var(--orange);border-radius:0 10px 10px 0;width:0;transition:width 1s var(--ease)}
+.ms .val{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--navy)}
+.ms.nw .nm b{background:var(--red)}
+.ms.nw .nm{color:var(--red)}
+.msdiv{display:grid;grid-template-columns:400px 1fr 150px;gap:20px;margin:10px 0 6px;font-size:22px;font-weight:800;color:var(--red);letter-spacing:.08em}
+.msdiv span{text-align:right}
+.msdiv i{border-top:2px dashed #e7b39a;align-self:center}
+.newm{background:var(--yellow-soft);border:3px solid var(--yellow);border-radius:20px;padding:26px 28px}
+.newm h3{font-size:34px;color:var(--navy);margin-bottom:6px}
+.newm .it{background:#fff;border-radius:14px;padding:18px 22px;margin-top:16px;cursor:pointer;border:2px solid transparent}
+.newm .it:hover{border-color:var(--orange)}
+.newm .it h4{font-size:31px;white-space:nowrap;color:var(--red)}
+.newm .it p{font-size:28px;line-height:1.55;margin-top:6px}
+.newm .it .go{display:block;font-size:22px;color:var(--blue);font-weight:700;margin-top:8px}
+
+.cl{display:grid;grid-template-columns:84px 1fr;gap:28px;align-items:start;margin-bottom:34px}
+.cl .c{width:84px;height:84px;border-radius:50%;background:var(--blue);color:#fff;font-size:42px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.cl.star .c{background:var(--yellow);color:var(--navy)}
+.cl h3{font-size:42px;color:var(--navy);line-height:1.35}
+.cl p{font-size:32px;line-height:1.5;margin-top:4px}
+
+.sg p{font-size:33px;line-height:1.6;margin-bottom:30px}
+.sg p b{color:var(--blue)}
+.lim li{font-size:33px;line-height:1.55;margin-bottom:26px;list-style:none;padding-left:74px;position:relative}
+.lim li span{position:absolute;left:0;font-weight:800;color:var(--grey)}
+
+#s20{background:radial-gradient(1000px 600px at 50% 55%,#1d3d5f 0%,#102a43 70%);color:#fff;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:120px}
+#s20 .ty{font-size:140px;font-weight:900;letter-spacing:.08em}
+#s20 .ty span{display:inline-block;transform:scale(0);transition:transform .5s var(--pop)}
+#s20.active .ty span{transform:none}
+#s20 .ty span:nth-child(2){transition-delay:.08s}#s20 .ty span:nth-child(3){transition-delay:.16s}#s20 .ty span:nth-child(4){transition-delay:.24s}
+#s20 .sb{font-size:44px;color:var(--yellow);margin-top:20px}
+#s20 .who{font-size:30px;color:#cfe0f2;margin-top:50px;line-height:1.6}
+#s20 .qr{flex-direction:column;text-align:center;border-color:var(--yellow);padding:26px}
+#s20 .qr img{width:260px;height:260px}
+#s20 .elec{width:220px;position:absolute;left:80px;bottom:40px}
+
+/* 目錄 */
+#toc{position:absolute;inset:0;z-index:55;display:none;background:rgba(8,20,34,.55)}
+#toc.open{display:block}
+#toc .tbox{position:absolute;right:0;top:0;bottom:0;width:760px;background:#fff;box-shadow:-20px 0 60px rgba(0,0,0,.3);display:flex;flex-direction:column;animation:tin .3s var(--ease)}
+@keyframes tin{from{transform:translateX(60px);opacity:0}}
+#toc .thead{display:flex;align-items:center;gap:20px;padding:28px 36px 18px;border-bottom:3px solid var(--yellow)}
+#toc .thead b{font-size:40px;color:var(--navy)}
+#toc .thead span{font-size:22px;color:var(--grey);flex:1}
+#toc .x{font:800 28px var(--font);width:54px;height:54px;border-radius:50%;border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+#toc .tlist{overflow:auto;padding:10px 24px 110px}
+#toc .grp{font-size:22px;font-weight:800;color:var(--blue);letter-spacing:.1em;margin:18px 12px 6px}
+#toc .ti{display:grid;grid-template-columns:62px 1fr;align-items:center;width:100%;text-align:left;font:600 27px var(--font);color:var(--text);background:none;border:0;border-radius:12px;padding:9px 12px;cursor:pointer}
+#toc .ti:hover{background:#eaf2fb}
+#toc .ti .n{font-size:22px;font-weight:800;color:var(--grey);font-variant-numeric:tabular-nums}
+#toc .ti.cur{background:var(--yellow-soft);color:var(--navy);font-weight:800}
+#toc .ti.cur .n{color:var(--navy)}
+/* 放大與彈出視窗 */
+#lb,#pop{position:absolute;inset:0;z-index:50;display:none}
+#lb.open,#pop.open{display:flex}
+#lb{background:rgba(8,20,34,.92);align-items:center;justify-content:center;cursor:zoom-out;flex-direction:column}
+#lb .frame{position:relative;max-width:1820px;max-height:960px;display:flex}
+#lb img,#lb video{max-width:1820px;max-height:960px;border-radius:14px;display:block;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
+#lb .lbbar{display:flex;gap:16px;margin-top:16px;align-items:center;color:#fff;font-size:24px}
+#lb .lbbar button{font:800 26px var(--font);padding:8px 22px;border-radius:12px;border:3px solid var(--navy);background:var(--yellow);color:var(--navy);cursor:pointer}
+#lb .lbbar .st{font-weight:800;background:rgba(255,255,255,.15);padding:8px 18px;border-radius:12px}
+#lb.anim .frame{animation:zin .3s var(--ease)}
+@keyframes zin{from{transform:scale(.85);opacity:0}}
+#pop{background:rgba(8,20,34,.6);align-items:center;justify-content:center}
+#pop .box{background:#fff;border-radius:24px;width:1500px;max-height:980px;overflow:auto;padding:40px 48px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:zin .3s var(--ease)}
+#pop .box.narrow{width:1200px}
+#pop .x{position:sticky;top:0;float:right;font:800 30px var(--font);width:56px;height:56px;border-radius:50%;border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;z-index:2}
+#pop h3{font-size:42px;color:var(--navy);margin-bottom:8px}
+#pop .lead{font-size:28px;color:var(--grey);margin-bottom:22px;line-height:1.5}
+#pop .txt{font-size:31px;line-height:1.7}
+#pop .txt p{margin-bottom:16px}
+#pop .txt b{color:var(--blue)}
+.qcols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.qcols h4{font-size:32px;color:#fff;background:var(--navy);display:inline-block;padding:6px 20px;border-radius:12px;margin-bottom:14px}
+.qcols h4.post{background:var(--blue)}
+.qc{border:2px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.qc .q{font-size:26px;font-weight:700;color:var(--navy);line-height:1.45;margin-bottom:10px}
+.op{display:grid;grid-template-columns:40px 1fr 170px 66px;gap:12px;align-items:center;font-size:24px;padding:7px 10px 7px 14px;border-radius:8px;margin-top:4px}
+.op .l{font-weight:800;color:var(--grey)}
+.op .n{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.op .trk{height:16px;background:#e8edf3;border-radius:8px;overflow:hidden}
+.op .trk i{display:block;height:100%;border-radius:8px;background:#9fb0c2}
+.op.ok{color:var(--green);font-weight:700}.op.ok .trk i{background:#4caf6e}
+.op.mis{color:var(--red);font-weight:800;box-shadow:inset 5px 0 0 var(--orange)}.op.mis .trk i{background:var(--orange)}
+.qkey{font-size:22px;color:var(--grey);margin:-8px 0 18px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.qkey .trk{display:inline-block;width:120px;height:14px;background:#e8edf3;border-radius:7px;vertical-align:middle;overflow:hidden;margin-right:6px}
+.qkey .trk i{display:block;width:25%;height:100%;background:#9fb0c2;border-radius:7px}
+.op .tg2{white-space:nowrap;display:inline-block;font-size:18px;background:var(--orange);color:#fff;border-radius:6px;padding:1px 8px;margin-left:8px;font-weight:800}
+.empty{font-size:26px;color:var(--grey);background:#f1f4f8;border-radius:14px;padding:24px;line-height:1.6}
+
+#ctrl{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;z-index:60;opacity:.25;transition:opacity .25s}
+#ctrl:hover,#ctrl:focus-within{opacity:1}
+#ctrl button{font:600 15px var(--font);background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:10px;min-width:44px;height:44px;padding:0 12px;cursor:pointer}
+#ctrl button:active{transform:scale(.95)}
+#ctrl button[aria-pressed="true"]{background:var(--yellow)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+#prog{position:fixed;left:0;top:0;height:5px;background:var(--yellow);z-index:60;transition:width .4s var(--ease)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rm *,.rm *::before,.rm *::after{transition:none!important;animation:none!important}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="viewport"><div id="stage">
+
+<!-- 1 封面 -->
+<section class="slide" id="s1" aria-label="封面">
+  <img class="bgimg" src="images/bg_town.svg" alt="">
+  <div class="shade"></div>
+  <div class="glow"></div>
+  <img class="house" src="images/house_lit.svg" alt="">
+  <img class="elec" src="images/electrician.svg" alt="遊戲角色：小電工">
+  <div class="wrap">
+    <span class="tag">小論文發表</span>
+    <h1><span class="ln"><span>嚴肅遊戲輔助國小四年級自然科學</span></span><span class="ln"><span>「電路的串聯和並聯」概念學習</span></span><span class="ln"><span>與迷思概念改變之教學探究</span></span></h1>
+    <p class="game">以自製遊戲<b>「幫小鎮點亮燈」</b>為例</p>
+  </div>
+  <p class="who">臺中教育大學數位內容科技學系碩士在職專班<br><b>曾家偉</b></p>
+</section>
+
+<!-- 2 背景 -->
+<section class="slide" aria-label="研究背景與動機">
+  <h2>研究背景與動機</h2>
+  <div class="body" style="display:flex;flex-direction:column;gap:34px;justify-content:center">
+    <div class="grid3 bgc">
+      <div class="card top rv" style="--i:1"><h3>抽象、看不見</h3><p>「通路數量」「電流」無法直接觀察，對學生而言較抽象。</p></div>
+      <div class="card top rv" style="--i:2"><h3>結論方向相反</h3><p>電池串聯較亮、燈泡串聯較暗，學生容易混淆；常見迷思如「串聯一定比較亮」「並聯就是並排擺放」。</p></div>
+      <div class="card top rv" style="--i:3"><h3>實物結果不穩定</h3><p>器材狀況與接線情形會影響各組結果，可能讓學生產生錯誤認知。</p></div>
+    </div>
+    <div class="card top y rv" style="--i:5"><p style="font-size:44px;font-weight:800;color:var(--navy)">→ 結合嚴肅遊戲，<span class="hl">把通路與電流「看得見」</span></p></div>
+    <p class="note rv" style="--i:6;font-size:27px">教材：國小自然4上第4單元活動2｜核心：判斷電路有幾條通路，推論亮度與一處斷開的結果</p>
+  </div>
+</section>
+
+<!-- 3 研究問題 -->
+<section class="slide" aria-label="研究目的與研究問題">
+  <h2>研究目的與研究問題</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="rq rv" style="--i:1"><div class="n">01</div><div><div class="t">教學前</div><div class="q">學生具備哪些先備知識？有哪些串聯與並聯的迷思概念？</div></div></div>
+    <div class="rq" data-step="1"><div class="n">02</div><div><div class="t">教學後</div><div class="q">以嚴肅遊戲結合實物驗證教學後，學生的電路概念有何變化？</div></div></div>
+    <div class="rq" data-step="2"><div class="n">03</div><div><div class="t">生活應用</div><div class="q">學生能否依據不同生活情境的需求，正確完成串聯與並聯電路的操作？</div></div></div>
+  </div>
+</section>
+
+<!-- 4 文獻 -->
+<section class="slide" aria-label="文獻探討重點">
+  <h2>文獻探討重點</h2>
+  <div class="body grid2 disc">
+    <div class="card top rv" style="--i:1"><h3>兒童的電路迷思</h3><p>常見單極模型、電流相撞、電流「被燈泡用掉」，並以依序經過的方式推理（Osborne &amp; Freyberg, 1985；Shipstone, 1984）；這類想法源自日常經驗，不易改變（Driver et al., 1994）。</p></div>
+    <div class="card top rv" style="--i:2"><h3>概念改變與POE</h3><p>對原有想法不滿意，且新概念可理解、合理、有用時，才可能產生概念改變（Posner et al., 1982）；<span class="hl">預測—觀察—解釋</span>可引發認知衝突（White &amp; Gunstone, 1992）。</p></div>
+    <div class="card top rv" style="--i:3"><h3>嚴肅遊戲與電腦模擬</h3><p>設計良好的數位遊戲能提升學習成效（Clark et al., 2016）；電路模擬有助概念理解（Finkelstein et al., 2005）。遊戲的亮度呈現較理想化，宜搭配實物驗證。</p></div>
+    <div class="card top rv" style="--i:4"><h3>診斷評量與多媒體學習</h3><p>以常見錯誤想法設計誘答選項，可辨識迷思（Treagust, 1988）；遊戲畫面依Mayer的多媒體學習原則設計與修改（Sorden, 2005）。</p></div>
+  </div>
+</section>
+
+<!-- 5 方法 -->
+<section class="slide" aria-label="研究方法">
+  <h2>研究方法</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:space-between">
+    <div class="flow">
+      <div class="track"><i></i></div>
+      <div class="st" style="--i:0"><div class="dot">前測</div><div class="lab">前測</div><div class="d">12/14</div></div>
+      <div class="st" style="--i:1"><div class="dot">實物</div><div class="lab">實物接線</div><div class="d">電池、燈泡</div></div>
+      <div class="st" style="--i:2"><div class="dot">講解</div><div class="lab">特性講解</div><div class="d">亮度、通路、斷路</div></div>
+      <div class="st game" style="--i:3"><div class="dot">遊戲</div><div class="lab">遊戲實作</div><div class="d">12/21（iPad）</div></div>
+      <div class="st" style="--i:4"><div class="dot">後測</div><div class="lab">後測</div><div class="d">12/22</div></div>
+    </div>
+    <div>
+      <div class="mrow rv" style="--i:6"><b>研究設計</b><span>單組前測—後測，沒有對照組；描述概念與迷思的變化，不推論因果</span></div>
+      <div class="mrow rv" style="--i:7"><b>研究對象</b><span>研究者任教自然科學的四年級一個班，16人（以S加座號表示）</span></div>
+      <div class="mrow rv" style="--i:8"><b>研究工具</b><span>前測、後測各10題選擇題（每題10分，誘答選項依常見迷思設計）；遊戲學習紀錄</span></div>
+      <div class="mrow rv" style="--i:9"><b>資料分析</b><span>相依樣本t檢定（雙尾，α＝.05）、Cohen's d；Wilcoxon符號等級檢定輔助；迷思以人數描述</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 工具 -->
+<section class="slide" aria-label="研究工具">
+  <h2>研究工具：遊戲「幫小鎮點亮燈」</h2>
+  <div class="body tool">
+    <div class="rv" style="--i:1">
+      <div class="shot" data-zoom="video" style="position:relative">
+        <video src="images/game_l5.mp4" poster="images/game_l5_poster.jpg" autoplay muted loop playsinline></video>
+        <span class="live">實際遊戲畫面</span><span class="zbadge">點一下放大</span>
+      </div>
+      <p class="cap">第5關接成電池並聯後按「通電！」：<b>小圓點</b>就是電流，沿著「通路1」「通路2」移動</p>
+    </div>
+    <div>
+      <ul>
+        <li class="rv" style="--i:2">研究者自行開發的網頁遊戲，正式教學使用v1.7，以iPad瀏覽器遊玩</li>
+        <li class="rv" style="--i:3">扮演「小電工」，依居民的委託用電池、燈泡、電線接出電路</li>
+        <li class="rv" style="--i:4">按「通電！」後，以<span class="hl">移動的小圓點</span>呈現電流的路線與大小（跑得越快，電流越大）</li>
+        <li class="rv" style="--i:5">共8關，第1–7關列入分析；第2、3、4、5、7關通電前要先預測</li>
+        <li class="rv" style="--i:6">接錯時依錯誤類型給予說明；自動記錄通電次數、秒數、錯誤類型與預測作答</li>
+      </ul>
+      <a class="qr rv" style="--i:7" href="https://wadetseng1222.github.io/town-lights/" target="_blank" rel="noopener">
+        <img src="images/qr_game.svg" alt="遊戲網址QR Code">
+        <div><b>掃描或點一下<br>開啟遊戲</b><span>wadetseng1222.github.io/town-lights</span><em>另開新視窗 ↗</em></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 7 關卡與迷思對照 -->
+<section class="slide" aria-label="遊戲關卡與對應迷思">
+  <div class="head"><h2>遊戲關卡、正確接法與對應迷思</h2><p class="sub">淡藍底：第4–7關依居民需求選接法</p></div>
+  <div class="body">
+    <table class="lv">
+      <thead><tr><th style="width:130px">關卡</th><th>居民的委託（題目）</th><th style="width:330px">正確接法</th><th style="width:720px">對應的迷思概念（代碼）</th></tr></thead>
+      <tbody>
+        <tr class="rv" style="--i:1"><td>1 暖身</td><td>麵包店阿姨：把門口的燈點亮</td><td>一個電池接一個燈泡，繞成完整一圈</td><td><span class="m"><span class="tagc">A</span>電流到燈泡就用完或停止</span></td></tr>
+        <tr class="rv" style="--i:2"><td>2 對照</td><td>書店老闆：用兩個電池讓燈變得更亮</td><td>電池串聯（＋接－）</td><td><span class="m"><span class="tagc">D</span>接法不影響亮度</span><span class="m"><span class="tagc">G</span>電池方向不重要</span><span class="m"><span class="tagc">H</span>電池互相干擾</span></td></tr>
+        <tr class="rv" style="--i:3"><td>3 探索</td><td>小妹妹：一個電池讓兩盞小夜燈都亮</td><td>燈泡串聯或燈泡並聯皆可</td><td>兩個燈泡只有一種接法（無代碼）</td></tr>
+        <tr class="rv" style="--i:4"><td>4 比較</td><td>老爺爺：兩盞燈都要和只接一盞時一樣亮</td><td>燈泡並聯</td><td><span class="m"><span class="tagc">D</span>接法不影響亮度</span><span class="m"><span class="tagc">E</span>燈泡一個接一個較亮</span></td></tr>
+        <tr class="rv" style="--i:5"><td>5 耐用</td><td>警衛伯伯：和平常一樣亮，而且亮得更久</td><td>電池並聯（＋接＋、－接－）</td><td><span class="m"><span class="tagc">H</span>電池互相干擾</span><span class="m"><span class="tagc">J</span>延伸題：一個電池鬆脫</span><span class="m"><span class="tagc new">L</span>電池並聯較亮</span></td></tr>
+        <tr class="rv" style="--i:6"><td>6 省電</td><td>露營哥哥：兩盞燈都亮，而且要省電</td><td>燈泡串聯</td><td>避免「並聯一定比較好」的新迷思（v0.3加入，無代碼）</td></tr>
+        <tr class="rv" style="--i:7"><td>7 推論</td><td>阿姨：走廊一盞燈壞了，另一盞還要亮</td><td>燈泡並聯</td><td><span class="m"><span class="tagc">I</span>唯一通路斷開燈仍亮</span><span class="m"><span class="tagc">J</span>一處鬆脫全部熄滅</span></td></tr>
+        <tr class="rv" style="--i:8"><td>8 挑戰</td><td>鎮長：兩盞路燈非常亮，壞一盞另一盞還亮</td><td>電池串聯＋燈泡並聯</td><td>綜合運用（不列入分析）</td></tr>
+      </tbody>
+    </table>
+    <p class="note rv" style="--i:9;margin-top:14px">代碼沿用前測迷思分析A–K；<span class="tagc new" style="font-size:20px">L</span>為後測新見。<button class="why" data-pop="codes" style="font-size:24px;margin-left:14px">迷思代碼總表</button></p>
+  </div>
+</section>
+
+<!-- 8 開發歷程 -->
+<section class="slide" aria-label="遊戲開發歷程">
+  <h2>遊戲開發歷程</h2>
+  <p class="note" style="margin-top:14px;font-size:28px">HTML、CSS、JavaScript製作，放在GitHub Pages；程式由Claude Code協助撰寫，修改方向與正式版本由研究者決定</p>
+  <div class="body" style="margin-top:22px">
+    <table class="dev">
+      <thead><tr><th style="width:200px">版本</th><th style="width:110px">日期</th><th>主要修改</th><th style="width:590px">修改依據 <span style="font-weight:400;font-size:22px">（點一下看說明）</span></th></tr></thead>
+      <tbody>
+        <tr class="rv" style="--i:1"><td>v0.1–v0.4</td><td>12/7</td><td>6關原型：接線、小圓點電流、短路警告、通電前預測、紀錄匯出</td><td><button class="why" data-pop="dev1">教材分析</button></td></tr>
+        <tr class="rv" style="--i:2"><td>v1.0–v1.2</td><td>12/9</td><td>上線GitHub Pages；新增電池並聯關卡，畫出兩條通路</td><td><button class="why" data-pop="dev2">補足課本內容；試玩發現誤解</button></td></tr>
+        <tr class="rv" style="--i:3"><td>v1.3</td><td>12/15</td><td>加入亮度預測與對照演出、老師傅操作教學、通路標籤</td><td><button class="why" data-pop="dev3">前測：15人認為接法不影響亮度</button></td></tr>
+        <tr class="rv mm" style="--i:4"><td>v1.4–v1.5</td><td>12/18</td><td>委託先在中央、老師傅在中央說明、委託與預測結果分開</td><td><b>多媒體學習原則</b>（見下一頁起）</td></tr>
+        <tr class="rv" style="--i:5"><td>v1.6–v1.7</td><td>12/19</td><td>自由操作專區、語音；電線繞開零件 → 定為正式教學版</td><td><button class="why" data-pop="dev4">試玩發現並聯看起來像串聯</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 9–12 多媒體原則 -->
+<section class="slide" aria-label="依多媒體學習原則修改畫面（一）">
+  <div class="head"><h2>依多媒體學習原則修改畫面（一）</h2><p class="sub">原則名稱依Sorden（2005）</p></div>
+  <div class="mm2">
+    <div class="mmc rv" style="--i:1"><span class="ptag">鄰近原則（空間）</span><h3>操作教學的說明移到零件附近</h3><p>原本說明在左側，練習時要在左側文字和右側零件之間來回看；改放在工作檯上方中央，靠近要操作的零件。</p>
+      <div class="ba" data-b="images/v14_tut.png" data-a="images/v15_tut.png" data-lb="修改前 v1.4" data-la="修改後 v1.5" data-cb="說明在左側" data-ca="說明在工作檯上方"></div></div>
+    <div class="mmc rv" style="--i:2"><span class="ptag">鄰近原則（空間）、節奏原則</span><h3>委託先在中央呈現，再移到左側</h3><p>原本委託只在左側，學生視線多停在中央工作檯，容易忽略委託；改為委託卡片先在中央，讀完按「開始委託」再移到左側。</p>
+      <div class="ba" data-b="images/v13_start2.png" data-a="images/v15_brief.png" data-lb="修改前 v1.3" data-la="修改後 v1.4起" data-cb="委託只在左側" data-ca="委託先在中央"></div></div>
+  </div>
+</section>
+<section class="slide" aria-label="依多媒體學習原則修改畫面（二）">
+  <div class="head"><h2>依多媒體學習原則修改畫面（二）</h2><p class="sub">原則名稱依Sorden（2005）</p></div>
+  <div class="mm2">
+    <div class="mmc rv" style="--i:1"><span class="ptag">鄰近原則（空間、時間）</span><h3>預測題移到電路下方</h3><p>原本預測題以視窗跳出、蓋住電路，只能憑記憶預測；改放在工作檯下方，學生可以看著自己接的電路預測。</p>
+      <div class="ba" data-b="images/old5.png" data-a="images/new5.png" data-lb="修改前 v1.2" data-la="修改後 v1.3" data-cb="視窗蓋住電路" data-ca="看著電路預測"></div></div>
+    <div class="mmc rv" style="--i:2"><span class="ptag">鄰近原則（空間）、提示原則</span><h3>通路標籤放在電路旁</h3><p>原本各通路的顏色說明在左下角，要來回對照；改為「通路1」「通路2」標籤直接出現在電路旁，並與圓點同色。</p>
+      <div class="ba" data-b="images/oldb5.png" data-a="images/b5.png" data-lb="修改前 v1.2" data-la="修改後 v1.3起" data-cb="顏色說明在左下角" data-ca="標籤在電路旁"></div></div>
+  </div>
+</section>
+<section class="slide" aria-label="依多媒體學習原則修改畫面（三）">
+  <div class="head"><h2>依多媒體學習原則修改畫面（三）</h2><p class="sub">原則名稱依Sorden（2005）</p></div>
+  <div class="mm2">
+    <div class="mmc rv" style="--i:1"><span class="ptag">鄰近原則（空間）</span><h3>接錯時由老師傅在中央說明</h3><p>原本接錯的訊息在左側，離電路較遠；改由老師傅在工作檯中央說明，可選「看看電路再改」或「拆掉重試」。</p>
+      <div class="ba" data-b="images/f4.png" data-a="images/v14_e2.png" data-lb="修改前 v1.3" data-la="修改後 v1.4起" data-cb="訊息在左側" data-ca="老師傅在中央說明"></div></div>
+    <div class="mmc rv" style="--i:2"><span class="ptag">提示原則</span><h3>委託結果與預測結果分開呈現</h3><p>原本預測猜對就出現綠色勾勾，接法不合需求也可能以為過關；改為勾和叉只表示委託有沒有完成，預測結果另以文字說明。</p>
+      <div class="ba" data-b="images/v14_e2.png" data-a="images/v15_e2.png" data-lb="修改前 v1.4" data-la="修改後 v1.5" data-cb="猜對就打勾" data-ca="先說明委託還沒完成"></div></div>
+  </div>
+</section>
+<section class="slide" aria-label="依多媒體學習原則修改畫面（四）">
+  <div class="head"><h2>依多媒體學習原則修改畫面（四）</h2><p class="sub">原則名稱依Sorden（2005）</p></div>
+  <div class="mm2">
+    <div class="mmc rv" style="--i:1"><span class="ptag">提示原則</span><h3>電線繞開零件</h3><p>原本燈泡並聯時，電線從燈泡座後面直直穿過，看起來像燈泡串聯，可能造成新的迷思；改為被擋住的電線畫成弧線，看得出接在哪兩個接點。</p>
+      <div class="ba" data-b="images/f16_b3.png" data-a="images/f17_b3.png" data-lb="修改前 v1.6" data-la="修改後 v1.7" data-cb="電線穿過燈泡座" data-ca="電線繞開零件"></div></div>
+    <div class="mmc rv" style="--i:2"><span class="ptag">一致性原則</span><h3>精簡第5關的過關說明</h3><p>原本過關訊息與「學到了」重複說明，也和對照圖重複；改為比較交給對照圖，文字只保留重點。<span class="wc">字數 <span class="num" data-wc>210</span> 字</span></p>
+      <div class="ba" data-b="images/l5_before.png" data-a="images/l5_after.png" data-lb="修改前 v1.2" data-la="修改後 v1.3起" data-cb="210字" data-ca="70字" data-words="1"></div></div>
+  </div>
+</section>
+
+<!-- 13 結果一 -->
+<section class="slide" aria-label="結果一：遊戲中的錯誤類型">
+  <div class="head"><h2>結果一：遊戲中的錯誤類型</h2><p class="sub">16人都完成第1–7關；各關「曾出現錯誤」的人數</p></div>
+  <div class="res1">
+    <div>
+      <div class="vbars" id="vb"></div>
+      <div class="vlab"><div>第1關</div><div>第2關</div><div>第3關</div><div>第4關</div><div>第5關</div><div>第6關</div><div>第7關</div></div>
+      <p class="note" style="margin-top:12px;font-size:26px">深色：第4–7關（依居民需求選擇接法）</p>
+    </div>
+    <div>
+      <div class="mini y rv" style="--i:4"><h4>第4關（兩盞燈都要很亮）錯誤最多</h4><p>10人接成燈泡串聯、7人只亮一盞、6人短路；通電次數中位數3.5次。<b style="color:var(--blue)">10人至少一次預測「一樣亮」</b>（迷思D、E）。</p></div>
+      <div class="mini rv" style="--i:5"><h4>第5關（亮得更久）</h4><p>7人接成電池串聯、5人電池接反、5人短路。</p></div>
+      <div class="mini rv" style="--i:6"><h4>第6關（撐到天亮）</h4><p>7人接成燈泡並聯。</p></div>
+      <div class="mini rv" style="--i:7"><h4>第7關（一盞壞了另一盞還要亮）</h4><p>5人選燈泡串聯、5人只亮一盞。</p></div>
+      <p class="note rv" style="--i:8;font-size:26px">短路：第2關與第5關各有5人</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 結果二 -->
+<section class="slide" aria-label="結果二：前後測成績比較">
+  <div class="head"><h2>結果二：前後測成績比較</h2><p class="sub">相依樣本t檢定（N=16，滿分100）</p></div>
+  <div class="big">
+    <div class="score rv" style="--i:1"><div class="t">前測平均</div><div class="n" data-count="41.88" data-dec="2">0</div><div class="s">標準差15.59</div></div>
+    <div class="arrow rv" style="--i:3"><div class="a">→</div>+21.88分</div>
+    <div class="score post rv" style="--i:2"><div class="t">後測平均</div><div class="n" data-count="63.75" data-dec="2">0</div><div class="s">標準差25.00</div></div>
+  </div>
+  <div class="stats" data-step="1">
+    <div class="stat"><div class="n">t(15)=3.32<br>p=.005</div><div class="d">前後測差異達顯著</div></div>
+    <div class="stat"><div class="n">d=0.83</div><div class="d">效果量屬大效果<br>95%信賴區間 [7.81, 35.94]</div></div>
+    <div class="stat"><div class="n">進步13人</div><div class="d">持平1人、退步2人<br>退步：S10、S17</div></div>
+    <div class="stat"><div class="n">p=.006</div><div class="d">Wilcoxon符號等級檢定<br>無母數檢定結果一致</div></div>
+  </div>
+  <div class="warn" data-step="1">提醒：本研究為單組前後測、沒有對照組，進步是「實物接線＋特性講解＋遊戲」<b>整體教學</b>的結果，不能只歸因於遊戲。</div>
+</section>
+
+<!-- 15 結果三 -->
+<section class="slide" aria-label="結果三：各概念答對人數的變化">
+  <div class="head"><h2>結果三：各概念答對人數的變化</h2><div class="legend" style="margin-bottom:28px"><span><i style="background:#a9bfd6"></i>前測</span><span><i style="background:var(--blue)"></i>後測（按→出現）</span></div></div>
+  <div class="body" id="hbw" style="margin-top:22px"></div>
+  <p class="note" data-step="1" style="font-size:27px;margin-top:6px">進步最多：電池串聯亮度（+9）、燈泡串聯亮度與電池並聯斷開（+8）｜<b style="color:var(--red)">唯一下降：電池並聯的亮度（13→9）</b></p>
+</section>
+
+<!-- 16 結果四 -->
+<section class="slide" aria-label="結果四：迷思概念的變化">
+  <div class="head"><h2>結果四：迷思概念的變化</h2><p class="sub">有此迷思的人數：前測（虛線）→ 後測（橘色，按→變成後測人數）</p></div>
+  <div style="display:grid;grid-template-columns:1fr 540px;gap:40px;margin-top:26px;flex:1">
+    <div><div id="msw"></div><p class="hint">點一下迷思，看依它設計的前後測題目</p></div>
+    <div class="newm" data-step="2"><h3>後測新出現的迷思</h3>
+      <div class="it" data-mis="L" tabindex="0" role="button"><h4>L 電池並聯比較亮｜7人</h4><p>其中S03、S07、S12在遊戲第5關曾預測「差不多亮」，後測卻選了L。</p><span class="go">👆 點一下看後測題目</span></div>
+      <div class="it" data-mis="M" tabindex="0" role="button"><h4>M 名稱與通路數對不起來｜7人</h4><p>能判斷亮度，但「串聯／並聯」的名稱和幾條通路連不起來。</p><span class="go">👆 點一下看後測題目</span></div>
+    </div>
+  </div>
+  <p class="note" data-step="1" style="font-size:25px">變化最大：D「接法不影響亮度」15→4人。註：D在前測有3題、後測有2題，題數不同，比較時需保守解讀。</p>
+</section>
+
+<!-- 17 討論 -->
+<section class="slide" aria-label="討論">
+  <h2>討論</h2>
+  <div class="body grid2 disc">
+    <div class="card top y rv" style="--i:1"><h3>1. 迷思D改變最多</h3><p>「接法不影響亮度」從15人降到4人。遊戲第4關讓學生先預測、再通電看見燈泡變暗，符合預測—觀察—解釋引發認知衝突的設計（White &amp; Gunstone, 1992）。但遊戲在實物教學之後，無法單獨歸因於遊戲。</p></div>
+    <div class="card top rv" style="--i:2"><h3>2. 生活情境題仍偏弱</h3><p>手電筒題8人、教室日光燈題11人答對。學生會判斷亮度，但不一定能依「需求」選擇接法；第4–7關第一次就接對的人也不多。</p></div>
+    <div class="card top rv" style="--i:3"><h3>3. 新迷思L、M：名稱和概念連不起來</h3><p>後測出現「電池並聯較亮」（L）與「名稱與通路數對不起來」（M）各7人。教學時可用<span class="hl">「名稱—電路圖—通路數」</span>對照表整理。</p></div>
+    <div class="card top rv" style="--i:4"><h3>4. 後測分數差距變大（標準差25.00）</h3><p>90分以上：S08、S09、S13、S16；40分以下：S01、S03、S10、S17。高分4人中有3人為二次施作，但S01同為二次施作仍在低分組，無法據此判斷多玩一次的影響。</p></div>
+  </div>
+</section>
+
+<!-- 18 結論 -->
+<section class="slide" aria-label="結論">
+  <h2>結論</h2>
+  <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="cl rv" style="--i:1"><div class="c">1</div><div><h3>教學前普遍有亮度與斷路的迷思</h3><p>前測平均41.88分；15人認為接法不影響亮度（D），13人認為一處鬆脫全部熄滅（J），12人認為唯一通路斷開燈仍亮（I）。</p></div></div>
+    <div class="cl" data-step="1"><div class="c">2</div><div><h3>整體教學後，電路概念顯著進步</h3><p>後測平均63.75分（p＝.005，d＝0.83），13人進步；D 15→4人、I 12→5人、J 13→5人。沒有對照組，屬整體教學的結果。</p></div></div>
+    <div class="cl star" data-step="2"><div class="c">3</div><div><h3>多數學生最後能依情境需求接出合適電路，但第一次就接對的人不多</h3><p>第4–7關一次就過關的只有6、7、7、8人；常沒有先想「需求」，而是沿用熟悉或比較亮的接法。手電筒、日光燈情境題答對8人與11人。</p></div></div>
+    <div class="cl" data-step="3"><div class="c">4</div><div><h3>教學後出現新的錯誤型態</h3><p>電池並聯較亮（L）7人、名稱與通路數對不起來（M）7人：名稱、接法與通路數的對應還不穩固。</p></div></div>
+    <div class="cl" data-step="4"><div class="c">5</div><div><h3>遊戲學習紀錄能呈現學生的迷思</h3><p>第4關接成燈泡串聯的學生中，10人通電前預測「一樣亮」，與迷思D一致，可作為形成性評量資料。</p></div></div>
+  </div>
+</section>
+
+<!-- 19 建議與限制 -->
+<section class="slide" aria-label="建議與研究限制">
+  <h2>建議與研究限制</h2>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:36px">
+    <div class="card top y sg rv" style="--i:1"><h3>建議</h3>
+      <p><b>教學：</b>實物驗證與遊戲之後，加入「名稱—電路圖—通路數」對照整理，請學生說明預測理由（例如電池並聯為什麼亮度不變、卻能用比較久）；依低分學生的錯誤選項與遊戲紀錄個別補救。</p>
+      <p><b>遊戲：</b>加入「說明預測理由」、多層提示與過關後的名稱對照；學習紀錄存在裝置瀏覽器中，使用前確認iPad不是私密瀏覽，並每堂課後匯出。</p>
+      <p><b>研究：</b>增加對照組或調整遊戲與實物教學順序；前後測採相同或平行題目；加入延宕後測；訪談出現L、M錯誤的學生。</p></div>
+    <div class="card top rv lim" style="--i:2"><h3>研究限制</h3><ul>
+      <li><span>（1）</span>單一班級16人、沒有對照組；遊戲在實物接線與講解之後，無法區分各活動的影響。</li>
+      <li><span>（2）</span>前後測題目不完全相同，樣本小，t檢定結果只說明本班的變化。</li>
+      <li><span>（3）</span>4人的遊戲資料為二次施作。</li>
+      <li><span>（4）</span>後測選項的迷思歸類由研究者依前測代碼判斷。</li>
+      <li><span>（5）</span>後測在教學後隨即施測，未了解概念是否保留。</li>
+      <li><span>（6）</span>依情境需求操作電路的表現以遊戲關卡與後測情境題判斷，未評量實物接線。</li></ul></div>
+  </div>
+</section>
+
+<!-- 20 謝謝 -->
+<section class="slide" id="s20" aria-label="謝謝聆聽">
+  <img class="elec" src="images/electrician.svg" alt="">
+  <div>
+    <div class="ty"><span>謝</span><span>謝</span><span>聆</span><span>聽</span></div>
+    <div class="sb">敬請指教</div>
+    <div class="who">臺中教育大學數位內容科技學系碩士在職專班<br>曾家偉</div>
+  </div>
+  <a class="qr" href="https://wadetseng1222.github.io/town-lights/" target="_blank" rel="noopener">
+    <img src="images/qr_game.svg" alt="遊戲網址QR Code"><div><b>歡迎試玩</b><em>點一下開啟 ↗</em></div>
+  </a>
+</section>
+
+<!-- 目錄 -->
+<nav id="toc" aria-label="簡報目錄"><div class="tbox"><div class="thead"><b>簡報目錄</b><span>點一下跳到該頁｜按M開關</span><button class="x" aria-label="關閉目錄">✕</button></div><div class="tlist"></div></div></nav>
+<!-- 放大圖 -->
+<div id="lb" role="dialog" aria-label="放大圖片" aria-modal="true">
+  <div class="frame"></div>
+  <div class="lbbar"><span class="st"></span><button type="button" class="tgl">看修改後 ▶</button><span>點畫面任何地方返回</span></div>
+</div>
+<!-- 彈出說明 -->
+<div id="pop" role="dialog" aria-modal="true"><div class="box"><button class="x" aria-label="關閉">✕</button><div class="ct"></div></div></div>
+
+</div></div>
+
+<div id="ctrl">
+  <button id="bToc" aria-expanded="false" aria-controls="toc">☰ 目錄</button>
+  <button id="bPrev" aria-label="上一頁">◀</button>
+  <button id="bNext" aria-label="下一頁">▶</button>
+  <button id="bFull">全螢幕</button>
+  <button id="bMotion" aria-pressed="false">減少動態</button>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+const MIS = {"A": {"name": "電流到燈泡就用完或停止", "desc": "認為電流不必流回電池；或前面的燈泡會把電用光，後面的就不亮。", "pre": [{"q": "1. 要讓燈泡發光，電流需要怎麼流動？", "opts": [{"t": "從電池流到燈泡就停止", "n": 3, "ok": false, "mis": true}, {"t": "從電池出發，經過燈泡再流回電池", "n": 11, "ok": true, "mis": false}, {"t": "從電池兩極各流向燈泡再會合", "n": 1, "ok": false, "mis": false}, {"t": "電線只要碰到燈泡就能流過去", "n": 1, "ok": false, "mis": false}]}, {"q": "7. 用一個電池點亮兩個燈泡，把兩個燈泡「一個接一個」連起來，再接到電池兩端。和只接一個燈泡相比，每個燈泡會怎樣？", "opts": [{"t": "比較亮", "n": 2, "ok": false, "mis": false}, {"t": "一樣亮", "n": 7, "ok": false, "mis": false}, {"t": "比較暗", "n": 2, "ok": true, "mis": false}, {"t": "只有一個會亮", "n": 5, "ok": false, "mis": true}]}], "post": [{"q": "7. 和只接一個燈泡相比，兩個燈泡串聯時，每個燈泡的亮度會怎樣？", "opts": [{"t": "變得比較亮", "n": 2, "ok": false, "mis": false}, {"t": "亮度和原本一樣", "n": 3, "ok": false, "mis": false}, {"t": "一個亮、一個不亮", "n": 1, "ok": false, "mis": true}, {"t": "變得比較暗", "n": 10, "ok": true, "mis": false}]}], "npre": 7, "npost": 1}, "D": {"name": "接法（或數量）不影響亮度", "desc": "認為不管電池、燈泡怎麼連接，亮度都一樣。", "pre": [{"q": "2. 用兩個電池點亮一個燈泡：把一個電池的正極（凸起端）接另一個電池的負極（平的那端），再接到燈泡。和只用一個電池相比，燈泡會怎樣？", "opts": [{"t": "比較亮", "n": 1, "ok": true, "mis": false}, {"t": "一樣亮", "n": 14, "ok": false, "mis": true}, {"t": "比較暗", "n": 0, "ok": false, "mis": false}, {"t": "不會亮", "n": 1, "ok": false, "mis": false}]}, {"q": "7. 用一個電池點亮兩個燈泡，把兩個燈泡「一個接一個」連起來，再接到電池兩端。和只接一個燈泡相比，每個燈泡會怎樣？", "opts": [{"t": "比較亮", "n": 2, "ok": false, "mis": false}, {"t": "一樣亮", "n": 7, "ok": false, "mis": true}, {"t": "比較暗", "n": 2, "ok": true, "mis": false}, {"t": "只有一個會亮", "n": 5, "ok": false, "mis": false}]}, {"q": "8. 一個電池和兩個燈泡，下面哪一種接法，每個燈泡會比較亮？", "opts": [{"t": "每個燈泡各自用電線接到電池兩端", "n": 3, "ok": true, "mis": false}, {"t": "兩個燈泡一個接一個再接到電池", "n": 4, "ok": false, "mis": false}, {"t": "兩種接法的燈泡都一樣亮", "n": 8, "ok": false, "mis": true}, {"t": "燈泡離電池越遠，就會越亮", "n": 1, "ok": false, "mis": false}]}], "post": [{"q": "2. 用兩個電池點亮一個燈泡，「電池串聯」和「電池並聯」哪一種的燈泡比較亮？", "opts": [{"t": "電池串聯", "n": 10, "ok": true, "mis": false}, {"t": "電池並聯", "n": 4, "ok": false, "mis": false}, {"t": "兩種一樣亮", "n": 2, "ok": false, "mis": true}, {"t": "看電池怎麼擺放", "n": 0, "ok": false, "mis": false}]}, {"q": "7. 和只接一個燈泡相比，兩個燈泡串聯時，每個燈泡的亮度會怎樣？", "opts": [{"t": "變得比較亮", "n": 2, "ok": false, "mis": false}, {"t": "亮度和原本一樣", "n": 3, "ok": false, "mis": true}, {"t": "一個亮、一個不亮", "n": 1, "ok": false, "mis": false}, {"t": "變得比較暗", "n": 10, "ok": true, "mis": false}]}], "npre": 15, "npost": 4}, "E": {"name": "燈泡一個接一個會比較亮", "desc": "認為燈泡越多越亮，或把電池頭尾相接會變亮的規則套用到燈泡。", "pre": [{"q": "7. 用一個電池點亮兩個燈泡，把兩個燈泡「一個接一個」連起來，再接到電池兩端。和只接一個燈泡相比，每個燈泡會怎樣？", "opts": [{"t": "比較亮", "n": 2, "ok": false, "mis": true}, {"t": "一樣亮", "n": 7, "ok": false, "mis": false}, {"t": "比較暗", "n": 2, "ok": true, "mis": false}, {"t": "只有一個會亮", "n": 5, "ok": false, "mis": false}]}, {"q": "8. 一個電池和兩個燈泡，下面哪一種接法，每個燈泡會比較亮？", "opts": [{"t": "每個燈泡各自用電線接到電池兩端", "n": 3, "ok": true, "mis": false}, {"t": "兩個燈泡一個接一個再接到電池", "n": 4, "ok": false, "mis": true}, {"t": "兩種接法的燈泡都一樣亮", "n": 8, "ok": false, "mis": false}, {"t": "燈泡離電池越遠，就會越亮", "n": 1, "ok": false, "mis": false}]}], "post": [{"q": "7. 和只接一個燈泡相比，兩個燈泡串聯時，每個燈泡的亮度會怎樣？", "opts": [{"t": "變得比較亮", "n": 2, "ok": false, "mis": true}, {"t": "亮度和原本一樣", "n": 3, "ok": false, "mis": false}, {"t": "一個亮、一個不亮", "n": 1, "ok": false, "mis": false}, {"t": "變得比較暗", "n": 10, "ok": true, "mis": false}]}, {"q": "8. 燈泡和電池都相同時，下面哪一種組合的燈泡會「最亮」？", "opts": [{"t": "一個電池接兩個串聯燈泡", "n": 2, "ok": false, "mis": true}, {"t": "兩個並聯電池接一個燈泡", "n": 5, "ok": false, "mis": false}, {"t": "兩個串聯電池接一個燈泡", "n": 8, "ok": true, "mis": false}, {"t": "一個電池接兩個並聯燈泡", "n": 1, "ok": false, "mis": false}]}], "npre": 5, "npost": 3}, "G": {"name": "電池方向不重要，或只抵消一部分", "desc": "正極對正極時，認為燈泡照常發亮或微微發亮。", "pre": [{"q": "3. 小明把兩個電池的「正極對正極」接在一起，再把兩端的負極用電線接到燈泡。燈泡會怎樣？", "opts": [{"t": "比平常更亮", "n": 0, "ok": false, "mis": false}, {"t": "和平常一樣亮", "n": 6, "ok": false, "mis": true}, {"t": "只會微微發亮", "n": 1, "ok": false, "mis": true}, {"t": "不會亮", "n": 9, "ok": true, "mis": false}]}], "post": [{"q": "3. 下面哪一種是「電池串聯」的接法？", "opts": [{"t": "正極接正極、負極接負極", "n": 2, "ok": false, "mis": false}, {"t": "兩個電池的正極對著接", "n": 3, "ok": false, "mis": true}, {"t": "一個的正極接另一個的負極", "n": 9, "ok": true, "mis": false}, {"t": "兩個電池並排放在一起", "n": 2, "ok": false, "mis": false}]}], "npre": 7, "npost": 3}, "H": {"name": "兩個電池接在一起會互相干擾或接錯", "desc": "認為兩個電池會搶電而變暗，或認為這樣接就不會亮。", "pre": [{"q": "2. 用兩個電池點亮一個燈泡：把一個電池的正極（凸起端）接另一個電池的負極（平的那端），再接到燈泡。和只用一個電池相比，燈泡會怎樣？", "opts": [{"t": "比較亮", "n": 1, "ok": true, "mis": false}, {"t": "一樣亮", "n": 14, "ok": false, "mis": false}, {"t": "比較暗", "n": 0, "ok": false, "mis": false}, {"t": "不會亮", "n": 1, "ok": false, "mis": true}]}, {"q": "4. 小美把兩個電池並排，正極都接到燈泡的同一個接點，負極都接到燈泡的另一個接點。和只用一個電池相比，燈泡會怎樣？", "opts": [{"t": "亮度變成兩倍", "n": 0, "ok": false, "mis": false}, {"t": "變得比較暗", "n": 1, "ok": false, "mis": true}, {"t": "差不多一樣亮", "n": 13, "ok": true, "mis": false}, {"t": "不會亮", "n": 2, "ok": false, "mis": true}]}], "post": [{"q": "4. 兩個電池「並聯」接一個燈泡，和只用一個電池相比，燈泡的亮度會怎樣？", "opts": [{"t": "亮度變成兩倍", "n": 4, "ok": false, "mis": false}, {"t": "變得比較暗", "n": 3, "ok": false, "mis": true}, {"t": "不會亮", "n": 0, "ok": false, "mis": false}, {"t": "差不多一樣亮", "n": 9, "ok": true, "mis": false}]}], "npre": 4, "npost": 3}, "I": {"name": "唯一的通路斷開，燈仍會亮", "desc": "電池頭尾相接或燈泡一個接一個時，沒有發現只有一條通路，一處鬆脫就全部斷路。", "pre": [{"q": "5. 兩個電池正極接負極、頭尾相接後點亮燈泡。如果其中一個電池旁的電線鬆脫了，燈泡會怎樣？", "opts": [{"t": "變暗，像只剩一個電池", "n": 2, "ok": false, "mis": true}, {"t": "不會亮，電路斷開了", "n": 12, "ok": true, "mis": false}, {"t": "一樣亮，不受影響", "n": 2, "ok": false, "mis": true}, {"t": "閃一下才熄滅", "n": 0, "ok": false, "mis": false}]}, {"q": "9. 兩個燈泡「一個接一個」接在電池上，都亮了。如果把其中一個燈泡轉鬆，另一個燈泡會怎樣？", "opts": [{"t": "一樣會亮", "n": 7, "ok": false, "mis": true}, {"t": "變得更亮", "n": 0, "ok": false, "mis": false}, {"t": "變暗但還會亮", "n": 4, "ok": false, "mis": true}, {"t": "也會熄滅", "n": 5, "ok": true, "mis": false}]}], "post": [{"q": "5. 電池串聯點亮燈泡時，其中一個電池的電線沒接好，這時候的電路是什麼狀態？", "opts": [{"t": "斷路，燈泡不亮", "n": 12, "ok": true, "mis": false}, {"t": "通路，燈泡變暗", "n": 0, "ok": false, "mis": false}, {"t": "通路，亮度不變", "n": 1, "ok": false, "mis": true}, {"t": "斷路，燈泡還會亮", "n": 3, "ok": false, "mis": true}]}, {"q": "10. 教室有一支日光燈壞了，其他的燈還是亮著。教室的電燈最可能是怎麼連接的？", "opts": [{"t": "串聯，電依序流過每支燈", "n": 1, "ok": false, "mis": true}, {"t": "並聯，所有燈共用一條路", "n": 3, "ok": false, "mis": false}, {"t": "並聯，每支燈各自有通路", "n": 11, "ok": true, "mis": false}, {"t": "串聯，每支燈用不同電源", "n": 1, "ok": false, "mis": true}]}], "npre": 12, "npost": 5}, "J": {"name": "一處鬆脫，全部都會熄滅", "desc": "電池並排或燈泡各自連接時，沒有發現另一條通路仍然完整。", "pre": [{"q": "6. 兩個電池並排，各自用電線接到同一個燈泡的兩個接點，燈泡亮了。如果其中一個電池的電線鬆脫了，燈泡會怎樣？", "opts": [{"t": "不會亮，形成斷路", "n": 11, "ok": false, "mis": true}, {"t": "變得非常暗", "n": 0, "ok": false, "mis": false}, {"t": "變得更亮", "n": 0, "ok": false, "mis": false}, {"t": "還會亮，另一個電池仍接好", "n": 5, "ok": true, "mis": false}]}, {"q": "10. 兩個燈泡「各自用電線接到電池兩端」，都亮了。如果把其中一個燈泡轉鬆，另一個燈泡會怎樣？", "opts": [{"t": "也會熄滅", "n": 4, "ok": false, "mis": true}, {"t": "繼續發亮", "n": 6, "ok": true, "mis": false}, {"t": "閃爍後熄滅", "n": 1, "ok": false, "mis": true}, {"t": "一起變暗", "n": 5, "ok": false, "mis": false}]}], "post": [{"q": "1. 小美把兩個燈泡各自用電線接到電池兩端（燈泡並聯）。電流從電池出發、經過燈泡再回到電池，共有幾條通路？", "opts": [{"t": "1 條", "n": 3, "ok": false, "mis": true}, {"t": "2 條", "n": 12, "ok": true, "mis": false}, {"t": "3 條", "n": 0, "ok": false, "mis": false}, {"t": "4 條", "n": 1, "ok": false, "mis": false}]}, {"q": "6. 電池並聯點亮燈泡時，其中一個電池沒接好，燈泡還會亮嗎？", "opts": [{"t": "不會，整個電路斷了", "n": 2, "ok": false, "mis": true}, {"t": "會，另一個電池仍有通路", "n": 13, "ok": true, "mis": false}, {"t": "會，但亮度只剩一半", "n": 1, "ok": false, "mis": false}, {"t": "不會，兩個電池要一起用", "n": 0, "ok": false, "mis": false}]}, {"q": "9. 小明做了一個有兩個燈泡的手電筒，其中一個燈泡燒壞後，另一個也不亮了。這兩個燈泡最可能是怎麼連接的？", "opts": [{"t": "燈泡並聯，各自有通路", "n": 3, "ok": false, "mis": true}, {"t": "燈泡串聯，只有一條通路", "n": 8, "ok": true, "mis": false}, {"t": "燈泡串聯，各自有通路", "n": 4, "ok": false, "mis": false}, {"t": "燈泡並聯，只有一條通路", "n": 1, "ok": false, "mis": false}]}], "npre": 13, "npost": 5}, "L": {"name": "電池並聯會比較亮（亮度相加）", "desc": "認為兩個電池並聯，燈泡會像串聯一樣變亮，或亮度變兩倍。", "pre": [], "post": [{"q": "2. 用兩個電池點亮一個燈泡，「電池串聯」和「電池並聯」哪一種的燈泡比較亮？", "opts": [{"t": "電池串聯", "n": 10, "ok": true, "mis": false}, {"t": "電池並聯", "n": 4, "ok": false, "mis": true}, {"t": "兩種一樣亮", "n": 2, "ok": false, "mis": false}, {"t": "看電池怎麼擺放", "n": 0, "ok": false, "mis": false}]}, {"q": "4. 兩個電池「並聯」接一個燈泡，和只用一個電池相比，燈泡的亮度會怎樣？", "opts": [{"t": "亮度變成兩倍", "n": 4, "ok": false, "mis": true}, {"t": "變得比較暗", "n": 3, "ok": false, "mis": false}, {"t": "不會亮", "n": 0, "ok": false, "mis": false}, {"t": "差不多一樣亮", "n": 9, "ok": true, "mis": false}]}, {"q": "6. 電池並聯點亮燈泡時，其中一個電池沒接好，燈泡還會亮嗎？", "opts": [{"t": "不會，整個電路斷了", "n": 2, "ok": false, "mis": false}, {"t": "會，另一個電池仍有通路", "n": 13, "ok": true, "mis": false}, {"t": "會，但亮度只剩一半", "n": 1, "ok": false, "mis": true}, {"t": "不會，兩個電池要一起用", "n": 0, "ok": false, "mis": false}]}, {"q": "8. 燈泡和電池都相同時，下面哪一種組合的燈泡會「最亮」？", "opts": [{"t": "一個電池接兩個串聯燈泡", "n": 2, "ok": false, "mis": false}, {"t": "兩個並聯電池接一個燈泡", "n": 5, "ok": false, "mis": true}, {"t": "兩個串聯電池接一個燈泡", "n": 8, "ok": true, "mis": false}, {"t": "一個電池接兩個並聯燈泡", "n": 1, "ok": false, "mis": false}]}], "npre": 0, "npost": 7}, "M": {"name": "串聯／並聯的名稱和通路數對不起來", "desc": "能判斷亮度或斷路結果，但「串聯／並聯」的名稱、接法與幾條通路配不起來。", "pre": [], "post": [{"q": "3. 下面哪一種是「電池串聯」的接法？", "opts": [{"t": "正極接正極、負極接負極", "n": 2, "ok": false, "mis": true}, {"t": "兩個電池的正極對著接", "n": 3, "ok": false, "mis": false}, {"t": "一個的正極接另一個的負極", "n": 9, "ok": true, "mis": false}, {"t": "兩個電池並排放在一起", "n": 2, "ok": false, "mis": true}]}, {"q": "9. 小明做了一個有兩個燈泡的手電筒，其中一個燈泡燒壞後，另一個也不亮了。這兩個燈泡最可能是怎麼連接的？", "opts": [{"t": "燈泡並聯，各自有通路", "n": 3, "ok": false, "mis": false}, {"t": "燈泡串聯，只有一條通路", "n": 8, "ok": true, "mis": false}, {"t": "燈泡串聯，各自有通路", "n": 4, "ok": false, "mis": true}, {"t": "燈泡並聯，只有一條通路", "n": 1, "ok": false, "mis": true}]}, {"q": "10. 教室有一支日光燈壞了，其他的燈還是亮著。教室的電燈最可能是怎麼連接的？", "opts": [{"t": "串聯，電依序流過每支燈", "n": 1, "ok": false, "mis": false}, {"t": "並聯，所有燈共用一條路", "n": 3, "ok": false, "mis": true}, {"t": "並聯，每支燈各自有通路", "n": 11, "ok": true, "mis": false}, {"t": "串聯，每支燈用不同電源", "n": 1, "ok": false, "mis": false}]}], "npre": 0, "npost": 7}};
+const DEV = {
+ dev1:{t:"v0.1–v0.4　依教材分析建立原型",p:["依國小自然4上第4單元活動2的教材分析，規劃6關：暖身、對照、探索、比較、推論、挑戰。","<b>為什麼用遊戲：</b>短路在教室不能實際操作，遊戲讓學生安全地試錯；以「通路條數」把串聯、並聯的差異變得看得見；「預測→通電→回饋」讓學生的想法先浮現，再由結果檢驗。","<b>v0.3：</b>原本比較、推論、挑戰三關都只需燈泡並聯，學生可能形成「並聯一定比較好」的新迷思，因此新增「讓電池撐到天亮」，必須用燈泡串聯才能過關。","<b>v0.4：</b>學生先輸入座號再遊玩，教師可匯出全班成績，作為形成性評量與迷思分析的依據。"]},
+ dev2:{t:"v1.0–v1.2　補足課本內容、修正誤解",p:["<b>v1.0：</b>上傳GitHub Pages，iPad可直接用網址開啟，並保留每次修改的紀錄。","<b>v1.1（補足課本內容）：</b>原遊戲只有電池串聯，缺少課本2-1的電池並聯，因此新增「讓警示燈亮得更久」，並顯示每個電池的出力。推論關移到第7關，與第4關（燈泡並聯）拉開距離，可看學生隔一段時間後是否仍保有概念。","<b>v1.2（試玩發現誤解）：</b>研究者試玩時發現，電池並聯只畫出一條通路，看起來像只有一個電池在運作，可能讓學生誤以為另一個電池沒有作用。改為畫出兩個電池各自的通路。"]},
+ dev3:{t:"v1.3　依前測結果加入預測與對照演出",p:["<b>前測發現：</b>16人中有15人出現「接法（或數量）不影響亮度」（迷思D）的想法；11人認為並排的電池鬆脫一個，燈泡就不會亮。","<b>因此：</b>第2、4關加入通電前的亮度預測與對照畫面；第5關加入「一個電池的電線鬆脫」、第7關加入「換成燈泡串聯」的延伸演出，讓學生先預測、再看結果，用結果檢驗自己的想法（預測—觀察—解釋）。","另外新增老師傅的操作教學，並在電路旁標示「通路1、通路2」。"]},
+ codes:{t:"迷思概念代碼總表",html:1,p:[]},
+ dev4:{t:"v1.6–v1.7　自由操作、修正電線畫法",p:["<b>v1.6（教學需求）：</b>新增「自由操作」專區，教師講解或學生探索時可自由放置電池與燈泡，比較不同接法；燈泡串聯時電池標示「輕鬆（電流比較小）」；考題加上語音，協助閱讀較慢的學生。","<b>v1.7（試玩發現）：</b>燈泡並聯時，電線從燈泡座後面直直穿過，看起來像燈泡串聯，可能造成新的迷思。改為被擋住的電線畫成繞開的弧線；多接電線時只畫最直接的通路；小圓點固定沿著電線移動，讓畫面和實際接法一致。","12/19以iPad實機測試後定為正式教學版（GitHub標記v1.7-teaching），教學期間不再更動。"]}
+};
+function CODEHTML(){return '<h3>迷思概念代碼總表</h3><p class="lead">A–K為前測迷思分析歸納；L、M為後測新見的錯誤型態（研究者暫訂）。灰底：後測沒有對應題目，無法比較，簡報未列入結果四。</p><table class="ct"><thead><tr><th>代碼</th><th>面向</th><th>迷思概念</th><th>前測</th><th>後測</th><th>備註</th></tr></thead><tbody><tr class=""><td><span class="tagc">A</span></td><td>電流與通路</td><td>電流到燈泡就用完或停止</td><td class="c">7</td><td class="c">1</td><td></td></tr><tr class="gy"><td><span class="tagc">B</span></td><td>電流與通路</td><td>兩極電流在燈泡會合</td><td class="c">1</td><td class="c">—</td><td>後測無對應題目</td></tr><tr class="gy"><td><span class="tagc">C</span></td><td>電流與通路</td><td>電線碰到燈泡就會通電</td><td class="c">1</td><td class="c">—</td><td>後測無對應題目</td></tr><tr class=""><td><span class="tagc">D</span></td><td>亮度與接法</td><td>接法（或數量）不影響亮度</td><td class="c">15</td><td class="c">4</td><td>前測3題、後測2題</td></tr><tr class=""><td><span class="tagc">E</span></td><td>亮度與接法</td><td>燈泡一個接一個會比較亮</td><td class="c">5</td><td class="c">3</td><td></td></tr><tr class="gy"><td><span class="tagc">F</span></td><td>亮度與接法</td><td>燈泡離電池越遠越亮</td><td class="c">1</td><td class="c">—</td><td>後測無對應題目</td></tr><tr class=""><td><span class="tagc">G</span></td><td>電池的連接</td><td>電池方向不重要，或只抵消一部分</td><td class="c">7</td><td class="c">3</td><td></td></tr><tr class=""><td><span class="tagc">H</span></td><td>電池的連接</td><td>兩個電池接在一起會互相干擾或接錯</td><td class="c">4</td><td class="c">3</td><td></td></tr><tr class=""><td><span class="tagc">I</span></td><td>斷路的影響</td><td>唯一的通路斷開，燈仍會亮</td><td class="c">12</td><td class="c">5</td><td></td></tr><tr class=""><td><span class="tagc">J</span></td><td>斷路的影響</td><td>一處鬆脫，全部都會熄滅</td><td class="c">13</td><td class="c">5</td><td></td></tr><tr class="gy"><td><span class="tagc">K</span></td><td>斷路的影響</td><td>各自連接的燈泡會互相影響亮度</td><td class="c">5</td><td class="c">—</td><td>後測無對應題目</td></tr><tr class="nw"><td><span class="tagc new">L</span></td><td>後測新見</td><td>電池並聯會比較亮（亮度相加）</td><td class="c">—</td><td class="c">7</td><td>教學後才出現</td></tr><tr class="nw"><td><span class="tagc new">M</span></td><td>後測新見</td><td>串聯／並聯的名稱和通路數對不起來</td><td class="c">—</td><td class="c">7</td><td>教學後才出現</td></tr></tbody></table>';}
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const N=slides.length, live=document.getElementById('live');
+  let cur=0, step=0;
+  function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')';}
+  addEventListener('resize',fit);fit();
+  slides.forEach((s,i)=>{if(i>0&&i<N-1){const p=document.createElement('div');p.className='pg';p.textContent=(i+1)+' / '+N;s.appendChild(p);}});
+
+  // 減少動態
+  const mq=matchMedia('(prefers-reduced-motion: reduce)');
+  let reduce=localStorage.getItem('tl-reduce'); reduce = reduce===null ? mq.matches : reduce==='1';
+  const bM=document.getElementById('bMotion');
+  function applyMotion(){
+    document.documentElement.classList.toggle('rm',reduce);
+    bM.setAttribute('aria-pressed',reduce); bM.textContent=reduce?'動態：已減少':'減少動態';
+    document.querySelectorAll('video').forEach(v=>{reduce?v.pause():v.play().catch(()=>{});});
+  }
+  bM.onclick=()=>{reduce=!reduce;localStorage.setItem('tl-reduce',reduce?'1':'0');applyMotion();live.textContent=reduce?'已減少動態':'已恢復動態';};
+  applyMotion();
+
+  // 圖表
+  const err=[2,6,2,10,9,9,8], vb=document.getElementById('vb');
+  err.forEach((v,i)=>{const d=document.createElement('div');d.className='vb'+(i>=3?' dk':'')+(v===10?' max':'');d.style.setProperty('--i',i);d.innerHTML='<div class="v" data-count="'+v+'">0</div><div class="col" data-h="'+(v/11*100)+'%"></div>';vb.appendChild(d);});
+  const con=[["電流與通路",11,12],["電池串聯的亮度",1,10],["電池方向",9,9],["電池並聯的亮度",13,9],["電池串聯斷開",12,12],["電池並聯斷開",5,13],["燈泡串聯的亮度",2,10],["哪種接法最亮",3,8],["燈泡串聯斷開",5,8],["燈泡並聯斷開",6,11]];
+  const hbw=document.getElementById('hbw');
+  con.forEach(([n,a,b])=>{const d=document.createElement('div');d.className='hb'+(b>a?' up':b<a?' dn':' eq');d.innerHTML='<div class="nm">'+n+'</div><div class="tr"><div class="b pre" data-w0="'+(a/16*100)+'%"></div><div class="b post" data-w1="'+(b/16*100)+'%"></div></div><div class="val">'+a+'<span class="po"> → '+b+'</span></div>';hbw.appendChild(d);});
+  const misRows=[["A","電流到燈泡就用完或停止"],["D","接法不影響亮度"],["E","燈泡一個接一個較亮"],["G","電池方向不重要"],["H","兩個電池互相干擾"],["I","唯一通路斷開燈仍亮"],["J","一處鬆脫就全部熄滅"],["L","電池並聯比較亮",1],["M","名稱與通路數對不起來",1]];
+  const msw=document.getElementById('msw');
+  misRows.forEach(([c,n,nw])=>{const a=MIS[c].npre||0,b=MIS[c].npost;if(nw&&c==='L'){const v=document.createElement('div');v.className='msdiv';v.innerHTML='<span>後測新出現（前測無）</span><i></i>';msw.appendChild(v);}const d=document.createElement('div');d.className='ms'+(nw?' nw':'');d.tabIndex=0;d.setAttribute('role','button');d.dataset.mis=c;d.setAttribute('aria-label','迷思'+c+n+'，前測'+(nw?'無':a+'人')+'，後測'+b+'人，點一下看題目');
+    d.innerHTML='<div class="nm"><b>'+c+'</b>'+n+'</div><div class="tr"><div class="ghost" data-w="'+(a/16*100)+'%"></div><div class="b" data-a="'+(a/16*100)+'%" data-b="'+(b/16*100)+'%"></div></div><div class="val">'+(nw?'—':a)+'<span class="po"></span></div>';d.dataset.b=b;msw.appendChild(d);});
+
+  // 數字
+  function countUp(el){if(el.dataset.done)return;el.dataset.done=1;const to=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0);
+    if(reduce){el.textContent=to.toFixed(dec);return;}const t0=performance.now(),dur=1400;
+    (function tick(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(tick);})(t0);}
+  function resetCounts(s){s.querySelectorAll('[data-count]').forEach(el=>{delete el.dataset.done;el.textContent=reduce?(+el.dataset.count).toFixed(+(el.dataset.dec||0)):'0';});}
+  function tween(el,from,to,dur){if(reduce){el.textContent=to;return;}const t0=performance.now();(function tick(t){const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick);})(t0);}
+
+  // 修改前後元件
+  const lb=document.getElementById('lb'),frame=lb.querySelector('.frame'),tgl=lb.querySelector('.tgl'),lst=lb.querySelector('.st');
+  let lbSrc=null;
+  document.querySelectorAll('.ba').forEach(ba=>{
+    ba.innerHTML='<img class="bf" src="'+ba.dataset.b+'" alt="'+ba.dataset.lb+'：'+ba.dataset.cb+'"><img class="af" src="'+ba.dataset.a+'" alt="'+ba.dataset.la+'：'+ba.dataset.ca+'"><span class="st"></span><button type="button" class="tg"></button><span class="zbadge">點圖放大</span>';
+    ba.setAttribute('data-zoom','ba');
+    setBA(ba,false);
+    ba.querySelector('.tg').addEventListener('click',e=>{e.stopPropagation();setBA(ba,!ba.classList.contains('after'));});
+  });
+  function setBA(ba,after){
+    ba.classList.toggle('after',after);
+    ba.querySelector('.st').textContent=(after?ba.dataset.la+'｜'+ba.dataset.ca:ba.dataset.lb+'｜'+ba.dataset.cb);
+    ba.querySelector('.tg').textContent=after?'◀ 修改前':'修改後 ▶';
+    if(ba.dataset.words){const w=ba.closest('.mmc').querySelector('[data-wc]');const now=+w.textContent;tween(w,now,after?70:210,900);}
+    if(lb.classList.contains('open')&&lbSrc===ba)fillLB();
+  }
+
+  // 放大
+  function fillLB(){
+    frame.innerHTML='';
+    if(lbSrc.dataset.zoom==='video'){const v=lbSrc.querySelector('video').cloneNode();v.muted=true;v.autoplay=!reduce;v.loop=true;v.playsInline=true;frame.appendChild(v);if(!reduce)v.play().catch(()=>{});tgl.style.display='none';lst.style.display='none';}
+    else if(lbSrc.dataset.zoom==='ba'){const after=lbSrc.classList.contains('after');const im=new Image();im.src=after?lbSrc.dataset.a:lbSrc.dataset.b;im.alt=after?lbSrc.dataset.la:lbSrc.dataset.lb;frame.appendChild(im);
+      tgl.style.display='';lst.style.display='';lst.textContent=(after?lbSrc.dataset.la+'：'+lbSrc.dataset.ca:lbSrc.dataset.lb+'：'+lbSrc.dataset.cb);tgl.textContent=after?'◀ 看修改前':'看修改後 ▶';}
+    else{const im=new Image();im.src=lbSrc.querySelector('img').src;frame.appendChild(im);tgl.style.display='none';lst.style.display='none';}
+  }
+  function openLB(src){lbSrc=src;fillLB();lb.classList.add('open');if(!reduce){lb.classList.remove('anim');void lb.offsetWidth;lb.classList.add('anim');}live.textContent='已放大，點一下返回';}
+  function closeLB(){lb.classList.remove('open');frame.innerHTML='';lbSrc=null;}
+  tgl.addEventListener('click',e=>{e.stopPropagation();if(lbSrc)setBA(lbSrc,!lbSrc.classList.contains('after'));});
+  lb.addEventListener('click',closeLB);
+  document.querySelectorAll('[data-zoom]').forEach(z=>z.addEventListener('click',()=>openLB(z)));
+
+  // 彈出說明
+  const pop=document.getElementById('pop'),pbox=pop.querySelector('.box'),pct=pop.querySelector('.ct');
+  let lastFocus=null;
+  function openPop(html,narrow){lastFocus=document.activeElement;pct.innerHTML=html;pbox.classList.toggle('narrow',!!narrow);pbox.scrollTop=0;pop.classList.add('open');pop.querySelector('.x').focus();}
+  function closePop(){pop.classList.remove('open');if(lastFocus)lastFocus.focus();}
+  pop.addEventListener('click',e=>{if(e.target===pop)closePop();});
+  pop.querySelector('.x').addEventListener('click',closePop);
+  document.querySelectorAll('[data-pop]').forEach(b=>b.addEventListener('click',()=>{const d=DEV[b.dataset.pop];if(d.html){openPop(CODEHTML());return;}openPop('<h3>'+d.t+'</h3><div class="txt">'+d.p.map(x=>'<p>'+x+'</p>').join('')+'</div>',true);}));
+  function qhtml(q,c){const tot=q.opts.reduce((s,o)=>s+o.n,0)||1;
+    return '<div class="qc"><div class="q">'+q.q+'</div>'+q.opts.map((o,i)=>'<div class="op '+(o.ok?'ok':o.mis?'mis':'oth')+'"><span class="l">'+'ABCD'[i]+'</span><span>'+o.t+(o.ok?'　✓ 正確':'')+(o.mis?'<span class="tg2">迷思'+c+'</span>':'')+'</span><span class="trk" aria-hidden="true"><i style="width:'+(o.n/16*100)+'%"></i></span><span class="n">'+o.n+'人</span></div>').join('')+'</div>';}
+  function openMis(c){const m=MIS[c];
+    const pre=m.pre.length?m.pre.map(q=>qhtml(q,c)).join(''):'<div class="empty">前測沒有對應的選項。<br>這是教學後才出現的錯誤型態（後測新見）。</div>';
+    const post=m.post.map(q=>qhtml(q,c)).join('');
+    openPop('<h3>'+c+'　'+m.name+'</h3><p class="lead">'+m.desc+'<br>有此迷思：前測 <b>'+(m.pre.length?m.npre+'人':'—')+'</b> → 後測 <b>'+m.npost+'人</b>（選過橘色選項就算有此迷思；同一人只算一次）</p><p class="qkey"><span><span class="trk"><i></i></span>右側短長條＝選這個選項的人數（滿格為全班16人）</span><span style="color:var(--red);font-weight:800">▍橘線＝代表此迷思的選項</span><span style="color:var(--green);font-weight:800">✓＝正確答案</span></p><div class="qcols"><div><h4>前測題目</h4>'+pre+'</div><div><h4 class="post">後測題目</h4>'+post+'</div></div>');}
+  document.querySelectorAll('[data-mis]').forEach(el=>{el.addEventListener('click',()=>openMis(el.dataset.mis));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openMis(el.dataset.mis);}});});
+
+  function maxStep(s){let m=0;s.querySelectorAll('[data-step]').forEach(e=>m=Math.max(m,+e.dataset.step));return m;}
+  function render(){
+    const s=slides[cur];
+    s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',+e.dataset.step<=step));
+    if(s.contains(hbw)){s.classList.toggle('st1',step>=1);hbw.querySelectorAll('.b.pre').forEach(b=>b.style.width=b.dataset.w0);hbw.querySelectorAll('.b.post').forEach(b=>b.style.width=step>=1?b.dataset.w1:'0');}
+    if(s.contains(msw)){msw.querySelectorAll('.ms').forEach(m=>{const g=m.querySelector('.ghost');g.style.width=g.dataset.w;const b=m.querySelector('.b');b.style.width=step>=1?b.dataset.b:b.dataset.a;m.querySelector('.po').textContent=step>=1?' → '+m.dataset.b:'';});}
+    s.querySelectorAll('[data-count]').forEach(el=>{const p=el.closest('[data-step]');if(!p||p.classList.contains('on'))countUp(el);});
+  }
+  function enter(s){
+    resetCounts(s);
+    s.querySelectorAll('.col').forEach(c=>c.style.height='0');
+    if(s.contains(hbw))hbw.querySelectorAll('.b').forEach(b=>b.style.width='0');
+    if(s.contains(msw))msw.querySelectorAll('.b,.ghost').forEach(b=>b.style.width='0');
+    s.querySelectorAll('.ba').forEach(ba=>{ba.classList.remove('after');setBA(ba,false);});
+    s.querySelectorAll('[data-wc]').forEach(w=>w.textContent=210);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{s.querySelectorAll('.col').forEach(c=>c.style.height=c.dataset.h);render();}));
+  }
+  function go(i,atEnd){
+    if(i<0||i>=N)return;
+    closeLB();if(pop.classList.contains('open'))closePop();
+    slides[cur].classList.remove('active');
+    cur=i;step=atEnd?maxStep(slides[i]):0;
+    slides[i].classList.add('active');enter(slides[i]);
+    document.getElementById('prog').style.width=((i+1)/N*100)+'%';
+    history.replaceState(null,'','#'+(i+1));
+    live.textContent='第'+(i+1)+'頁，共'+N+'頁：'+slides[i].getAttribute('aria-label');
+  }
+  function next(){const m=maxStep(slides[cur]);if(step<m){step++;render();}else go(cur+1);}
+  function prev(){if(step>0){step--;render();}else go(cur-1,true);}
+  // 目錄
+  const toc=document.getElementById('toc'),tlist=toc.querySelector('.tlist'),bToc=document.getElementById('bToc');
+  const GROUPS={0:'開場',1:'研究設計',5:'遊戲與開發歷程',12:'研究結果',16:'討論與結論'};
+  slides.forEach((s,i)=>{if(GROUPS[i]){const g=document.createElement('div');g.className='grp';g.textContent=GROUPS[i];tlist.appendChild(g);}
+    const b=document.createElement('button');b.className='ti';b.type='button';b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+s.getAttribute('aria-label')+'</span>';
+    b.onclick=()=>{toggleToc(false);go(i);};tlist.appendChild(b);});
+  function toggleToc(open){if(open===undefined)open=!toc.classList.contains('open');
+    if(open){closeLB();if(pop.classList.contains('open'))closePop();tlist.querySelectorAll('.ti').forEach((b,i)=>b.classList.toggle('cur',i===cur));toc.classList.add('open');const c=tlist.querySelector('.ti.cur');if(c){c.scrollIntoView({block:'center'});c.focus();}}
+    else toc.classList.remove('open');
+    bToc.setAttribute('aria-expanded',open);}
+  bToc.onclick=()=>toggleToc();
+  toc.addEventListener('click',e=>{if(e.target===toc)toggleToc(false);});
+  toc.querySelector('.x').onclick=()=>toggleToc(false);
+  window.__deck={go,next,prev,toggleToc,get cur(){return cur},get step(){return step}};
+  document.getElementById('bNext').onclick=next;
+  document.getElementById('bPrev').onclick=prev;
+  document.getElementById('bFull').onclick=()=>{const d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d);}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}};
+  addEventListener('keydown',e=>{
+    if(e.key==='m'||e.key==='M'){toggleToc();return;}
+    if(toc.classList.contains('open')){if(e.key==='Escape')toggleToc(false);return;}
+    if(lb.classList.contains('open')||pop.classList.contains('open')){if(e.key==='Escape'){closeLB();closePop();}return;}
+    if(['ArrowRight','PageDown',' '].includes(e.key)&&!(e.target.closest&&e.target.closest('button,a,[data-mis]'))){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+    else if(e.key==='f'||e.key==='F')document.getElementById('bFull').click();
+  });
+  let tx=null;
+  addEventListener('touchstart',e=>{tx=(lb.classList.contains('open')||pop.classList.contains('open')||toc.classList.contains('open'))?null:e.touches[0].clientX;},{passive:true});
+  addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>80)(dx<0?next:prev)();tx=null;});
+  const h=parseInt(location.hash.slice(1));
+  slides[0].classList.add('active');
+  go(h>=1&&h<=N?h-1:0);
+})();
+</script>
+</body>
+</html>
